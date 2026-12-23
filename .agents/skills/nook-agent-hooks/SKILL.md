@@ -84,12 +84,19 @@ Never identify a provider by payload field shape when two agents share the Claud
 
 ## 5. UI checklist
 
-- Icon: prefer the official mark from `https://lobehub.com/icons/<name>`; the package `@lobehub/icons-static-svg/icons/<name>.svg` is fetchable directly. Convert to a SwiftUI `Canvas` path:
+- Icon: prefer the official mark from `https://lobehub.com/icons/<name>`. Fetch the static SVG straight from the CDN — no npm install needed:
+  ```bash
+  curl -sL "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/<id>.svg"
+  # or: https://raw.githubusercontent.com/lobehub/lobe-icons/refs/heads/master/packages/static-svg/icons/<id>.svg
+  ```
+  `<id>` is the lowercase icon id listed on the site. The bare id is the **mono** variant; `-color`, `-text`, `-brand` and `-brand-color` are separate assets. Default to **mono**: a mono path can be tinted with `SessionLoadingStyle.tint(for:)`, a `-color` asset cannot.
+  Confirm the brand actually ships a mark — and read its brand hex instead of hand-picking a hue — from the bookkeeping metadata (`toc` in `@lobehub/icons`, or the site: `param.hasColor`, `color`). The React components in that package do not apply to Nook; only the static SVG matters.
+  Convert to a SwiftUI `Canvas` path:
   ```bash
   npm i svgpath
   node -e "const p=require('svgpath');console.log(p(D).abs().unarc().unshort().round(3).toString())"
   ```
-  then emit `p.move/addLine/addCurve/closeSubpath` at 24-unit scale (see `TraeLogoIcon`, `WorkBuddyLogoIcon`). Cut-outs (eyes) must use `FillStyle(eoFill: true)`.
+  then emit `p.move/addLine/addCurve/closeSubpath` at 24-unit scale (see `TraeLogoIcon`, `WorkBuddyLogoIcon`). Cut-outs (eyes) must use `FillStyle(eoFill: true)`. When lobehub has no acceptable mark, fall back to the vendor's own asset — MiniMax uses the vendor portrait glyph, not the flat lobehub one.
 - Colors: one source of truth — `SessionLoadingStyle.tint(for:)` in `ProcessingSpinner.swift`. Badges in `SessionListView` derive from it; never add a second hardcoded color table. Pick a hue that does not collide with existing providers (Claude orange, Codex blue, OpenCode near-white, Cursor gray, Antigravity purple, Trae green `#32F08C`, WorkBuddy teal `#0FB99B`).
 - Settings page: main row + hooks status/toggle/refresh; update the keyboard-nav index math for every provider placed before it.
 - ChatView: desktop agents get no composer. Show one "Open <App>" bar with `⌘O`, and call `viewModel.notchClose(restorePreviousApp: false)` only after `NSWorkspace.openApplication` succeeds, so focus stays on the opened app.
